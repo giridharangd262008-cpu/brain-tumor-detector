@@ -1,0 +1,25 @@
+# Python
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Datasets & Archives
+brain_tumor_data/
+*.zip
+
+# Runtime database & generated reports
+backend/*.db
+backend/*.sqlite*
+backend/*.pdf
+
+# Environment & IDE
+.env
+.env.local
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Assisted Brain Tumor Detection and Analysis System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for premium clean clinical typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- LOGIN OVERLAY / SCREEN -->
+    <div id="login-screen" class="login-container">
+        <div class="card login-card">
+            <div class="login-header">
+                <span class="login-logo-icon">🧠</span>
+                <h2>NEUROSCAN AI</h2>
+                <p class="login-subtitle">Clinical Authentication Portal</p>
+            </div>
+
+            <form id="login-form" class="card-body">
+                <div id="login-error" class="alert-box alert-danger" style="display: none;"></div>
+
+                <div class="form-group">
+                    <label for="login-username">Username *</label>
+                    <input type="text" id="login-username" placeholder="Enter username (e.g. doctor or admin)" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password *</label>
+                    <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" id="login-btn" class="primary-btn login-submit-btn">
+                    <span class="btn-text">Log In to Portal</span>
+                    <span class="spinner" style="display: none;"></span>
+                </button>
+            </form>
+
+            <div class="card-footer demo-credentials-box">
+                <p class="demo-title">Quick Demo Login Credentials:</p>
+                <div class="demo-pills">
+                    <button type="button" class="demo-pill-btn" data-user="doctor" data-pass="doctor123">
+                        👨‍⚕️ <strong>Doctor</strong> (doctor / doctor123)
+                    </button>
+                    <button type="button" class="demo-pill-btn" data-user="admin" data-pass="admin123">
+                        🛡️ <strong>Admin</strong> (admin / admin123)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER (Hidden until authenticated) -->
+    <div id="app-container" style="display: none;">
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="header-container">
+                <div class="logo-area">
+                    <span class="logo-icon">🧠</span>
+                    <div>
+                        <h1>NEUROSCAN AI</h1>
+                        <p>Clinical Brain Tumor Detection & Quantitative Analysis System</p>
+                    </div>
+                </div>
+                <nav class="tab-navigation">
+                    <button class="nav-btn active" data-tab="analysis-tab">
+                        <span class="btn-icon">🔬</span> Diagnostic Analysis
+                    </button>
+                    <button class="nav-btn" data-tab="comparison-tab">
+                        <span class="btn-icon">⚖️</span> Scan Comparison
+                    </button>
+                    <button class="nav-btn" data-tab="history-tab" id="nav-history-btn">
+                        <span class="btn-icon">📋</span> Patient History Log
+                    </button>
+                    <button class="nav-btn" data-tab="admin-tab" id="nav-admin-btn" style="display: none;">
+                        <span class="btn-icon">🛡️</span> Admin Console
+                    </button>
+                </nav>
+                <div class="user-header-controls">
+                    <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle Clinical Dark Room / Light Mode">🌙 Dark Mode</button>
+                    <span id="user-badge" class="user-pill">👤 Loading...</span>
+                    <button id="logout-btn" class="secondary-btn-small logout-btn">🚪 Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="app-main">
+            <!-- TAB 1: DIAGNOSTIC ANALYSIS -->
+            <section id="analysis-tab" class="tab-content active">
+                <div class="grid-layout">
+                    <!-- Left Column: Patient & Upload Form -->
+                    <div class="card panel-left">
+                        <div class="card-header">
+                            <h2>1. Input MRI Scan & Patient Record</h2>
+                        </div>
+                        
+                        <form id="upload-form" class="card-body">
+                            <!-- Patient Information Fields -->
+                            <div class="form-section">
+                                <h3>Patient Profile</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="patient-id">Patient ID *</label>
+                                        <input type="text" id="patient-id" placeholder="e.g. PT-20412" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="patient-name">Full Name *</label>
+                                        <input type="text" id="patient-name" placeholder="e.g. John Doe" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="patient-age">Age</label>
+                                        <input type="number" id="patient-age" min="1" max="120" placeholder="e.g. 45">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="patient-gender">Gender</label>
+                                        <select id="patient-gender">
+                                            <option value="">Select Gender</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Drag and Drop Image Box -->
+                            <div class="form-section">
+                                <h3>MRI Brain Scan File (Standard or DICOM)</h3>
+                                <div id="drop-zone" class="upload-box">
+                                    <div class="upload-icon">📁</div>
+                                    <p class="upload-text">Drag and drop MRI scan here, or <span class="browse-link">browse files</span></p>
+                                    <p class="upload-formats">Supported Formats: PNG, JPG, JPEG, DICOM (.dcm) (Max 15MB)</p>
+                                    <input type="file" id="file-input" accept="image/png, image/jpeg, image/jpg, .dcm" style="display: none;">
+                                </div>
+                                <!-- Image Preview -->
+                                <div id="preview-container" class="preview-box" style="display: none;">
+                                    <img id="image-preview" src="" alt="MRI Preview">
+                                    <button type="button" id="remove-img-btn" class="danger-btn-small">Remove File</button>
+                                </div>
+                            </div>
+
+                            <!-- Optional Doctor Notes with Voice Dictation -->
+                            <div class="form-group">
+                                <div class="flex-between" style="margin-bottom: 4px;">
+                                    <label for="doctor-notes" style="margin-bottom: 0;">Clinical Notes / Symptoms</label>
+                                    <button type="button" id="dictate-btn" class="dictate-btn" title="Speech-to-Text Voice Dictation">🎙️ Dictate</button>
+                                </div>
+                                <textarea id="doctor-notes" rows="3" placeholder="Enter or dictate clinical notes, symptoms, or radiologist instructions..."></textarea>
+                            </div>
+
+                            <button type="submit" id="analyze-btn" class="primary-btn">
+                                <span class="btn-text">Run Neural Analysis</span>
+                                <span class="spinner" style="display: none;"></span>
+                            </button>
+                        </form>
+
+                        <!-- Mock Template Gallery for Demos -->
+                        <div class="card-footer">
+                            <h3>Demo Scan Gallery (Synthetic Scans)</h3>
+                            <div class="template-gallery">
+                                <button class="template-btn" data-type="Healthy">
+                                    <span class="thumb">🟢</span> Healthy MRI
+                                </button>
+                                <button class="template-btn" data-type="Glioma">
+                                    <span class="thumb">🔴</span> Glioma MRI
+                                </button>
+                                <button class="template-btn" data-type="Meningioma">
+                                    <span class="thumb">🟡</span> Meningioma MRI
+                                </button>
+                                <button class="template-btn" data-type="Pituitary">
+                                    <span class="thumb">🔵</span> Pituitary MRI
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Results Dashboard -->
+                    <div class="panel-right">
+                        <!-- Default State: No analysis run -->
+                        <div id="results-placeholder" class="card placeholder-card">
+                            <div class="placeholder-content">
+                                <span class="placeholder-icon">🧠</span>
+                                <h2>Diagnostic Output Terminal</h2>
+                                <p>Enter patient details and upload an MRI scan to view classification, Grad-CAM overlays, severity scores, and download clinical reports.</p>
+                            </div>
+                        </div>
+
+                        <!-- Active State: Analysis Results -->
+                        <div id="results-display" class="results-container" style="display: none;">
+                            <!-- OOD / Quality Validation Alert -->
+                            <div id="ood-alert" class="alert-box alert-warning" style="display: none;">
+                                <span class="alert-icon">⚠️</span>
+                                <span id="ood-alert-text">Warning: Uploaded file exhibits atypical cranial MRI morphology. Analysis caution advised.</span>
+                            </div>
+
+                            <!-- Primary Diagnosis Card -->
+                            <div class="card results-summary-card">
+                                <div class="results-header-info">
+                                    <div>
+                                        <p class="summary-label">Final Diagnosis</p>
+                                        <h2 id="summary-prediction" class="prediction-text">Glioma Tumor</h2>
+                                    </div>
+                                    <div class="badge-container">
+                                        <span id="summary-severity" class="risk-badge badge-high">High Risk</span>
+                                        <span id="summary-recist" class="recist-badge badge-recist-baseline">Baseline Scan</span>
+                                    </div>
+                                </div>
+                                <div class="metrics-grid">
+                                    <div class="metric-card">
+                                        <span class="m-icon">🎯</span>
+                                        <div>
+                                            <p class="m-label">Model Confidence</p>
+                                            <p id="metric-confidence" class="m-value">96.4%</p>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <span class="m-icon">📐</span>
+                                        <div>
+                                            <p class="m-label">Tumor Occupancy</p>
+                                            <p id="metric-occupancy" class="m-value">8.4%</p>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <span class="m-icon">📏</span>
+                                        <div>
+                                            <p class="m-label">2D Surface Area</p>
+                                            <p id="metric-size" class="m-value">3.2 cm²</p>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <span class="m-icon">🧊</span>
+                                        <div>
+                                            <p class="m-label">3D Integrated Vol</p>
+                                            <p id="metric-volumetric" class="m-value">4.8 cm³</p>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <span class="m-icon">📍</span>
+                                        <div>
+                                            <p class="m-label">Affected Region</p>
+                                            <p id="metric-lobe" class="m-value">Left Frontal Lobe</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Anatomical Brain Lobe Localization Model -->
+                            <div class="card brain-lobe-card">
+                                <div class="card-header border-bottom flex-between">
+                                    <div class="flex-center gap-sm">
+                                        <span>🧠</span>
+                                        <h3>Anatomical Brain Lobe Localization Model</h3>
+                                    </div>
+                                    <span id="lobe-badge" class="lobe-pill">MNI Space Localization</span>
+                                </div>
+                                <div class="card-body lobe-map-container">
+                                    <div class="brain-svg-wrapper">
+                                        <svg id="brain-map-svg" viewBox="0 0 320 220" class="brain-svg">
+                                            <!-- Brain Outline Contour -->
+                                            <path d="M 50 110 C 50 40, 100 20, 160 20 C 220 20, 270 40, 270 110 C 270 180, 220 200, 160 200 C 100 200, 50 180, 50 110 Z" class="brain-contour" />
+                                            <line x1="160" y1="20" x2="160" y2="200" class="brain-hemisphere-divider" />
+                                            
+                                            <!-- Frontal Lobes (Anterior) -->
+                                            <path id="lobe-left-frontal" d="M 65 95 C 65 45, 105 30, 155 30 L 155 95 Z" class="lobe-region" data-lobe="Left Frontal Lobe" />
+                                            <path id="lobe-right-frontal" d="M 165 30 C 215 30, 255 45, 255 95 L 165 95 Z" class="lobe-region" data-lobe="Right Frontal Lobe" />
+                                            
+                                            <!-- Parietal / Temporal Lobes (Middle) -->
+                                            <path id="lobe-left-parietal" d="M 55 105 L 155 105 L 155 155 L 65 155 Z" class="lobe-region" data-lobe="Left Parietal Lobe" />
+                                            <path id="lobe-right-parietal" d="M 165 105 L 265 105 L 255 155 L 165 155 Z" class="lobe-region" data-lobe="Right Parietal Lobe" />
+                                            
+                                            <!-- Occipital Lobes (Posterior) -->
+                                            <path id="lobe-left-occipital" d="M 75 162 L 155 162 C 155 190, 120 190, 75 162 Z" class="lobe-region" data-lobe="Left Occipital Lobe" />
+                                            <path id="lobe-right-occipital" d="M 165 162 L 245 162 C 200 190, 165 190, 165 162 Z" class="lobe-region" data-lobe="Right Occipital Lobe" />
+                                            
+                                            <!-- Central Sellar / Pituitary -->
+                                            <ellipse id="lobe-pituitary" cx="160" cy="115" rx="16" ry="12" class="lobe-region lobe-sellar" data-lobe="Pituitary Sella / Central" />
+                                            
+                                            <!-- Labels -->
+                                            <text x="110" y="65" class="lobe-label">L. Frontal</text>
+                                            <text x="210" y="65" class="lobe-label">R. Frontal</text>
+                                            <text x="105" y="132" class="lobe-label">L. Temporal</text>
+                                            <text x="215" y="132" class="lobe-label">R. Temporal</text>
+                                            <text x="160" y="118" class="lobe-label-center">Sella</text>
+                                            <text x="110" y="180" class="lobe-label">L. Occipital</text>
+                                            <text x="210" y="180" class="lobe-label">R. Occipital</text>
+
+                                            <!-- Lesion Active Glowing Marker -->
+                                            <circle id="lesion-marker" cx="110" cy="65" r="7" class="lesion-pulse" style="display: none;" />
+                                        </svg>
+                                    </div>
+                                    <div class="lobe-info-box">
+                                        <h4 id="lobe-info-title">Region: Left Frontal Lobe</h4>
+                                        <p id="lobe-info-desc">Responsible for motor function, executive cognition, expressive speech (Broca's area), and personality.</p>
+                                        <div class="lobe-meta-tags">
+                                            <span class="lobe-tag">Stereotactic: Axial Slice</span>
+                                            <span class="lobe-tag" id="lobe-depth-tag">Depth: 18 mm</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Image Viewer Tab Container with PACS Tools -->
+                            <div class="card image-viewer-card">
+                                <div class="viewer-tabs">
+                                    <button class="viewer-tab-btn active" data-view="raw">Original MRI</button>
+                                    <button class="viewer-tab-btn" data-view="heatmap">XAI Grad-CAM</button>
+                                    <button class="viewer-tab-btn" data-view="gradcam_plus">XAI Grad-CAM++</button>
+                                    <button class="viewer-tab-btn" data-view="contour">Segmented Outline</button>
+                                    <button class="viewer-tab-btn" data-view="multislice">🧊 3D Multi-Slice Stack</button>
+                                </div>
+                                
+                                <!-- PACS Radiology Workstation Controls -->
+                                <div class="pacs-bar">
+                                    <div class="pacs-actions">
+                                        <button type="button" id="pacs-invert-btn" class="pacs-btn" title="Toggle Inverted Color Mode (Radiology Negative)">🌓 Invert</button>
+                                        <button type="button" id="pacs-caliper-btn" class="pacs-btn" title="Digital Caliper: Click 2 points on tumor to measure diameter">📏 Caliper</button>
+                                        <button type="button" id="pacs-clear-caliper-btn" class="pacs-btn" style="display:none;" title="Clear Measurement">✖ Clear Ruler</button>
+                                        <button type="button" id="pacs-zoom-in" class="pacs-btn" title="Zoom In">🔍 +</button>
+                                        <button type="button" id="pacs-zoom-out" class="pacs-btn" title="Zoom Out">🔍 −</button>
+                                        <button type="button" id="pacs-reset-btn" class="pacs-btn" title="Reset Viewport">↺ Reset</button>
+                                    </div>
+                                    <div class="pacs-controls">
+                                        <div class="pacs-slider-item">
+                                            <label for="pacs-brightness">Bright</label>
+                                            <input type="range" id="pacs-brightness" min="50" max="200" value="100">
+                                            <span id="pacs-brightness-val">100%</span>
+                                        </div>
+                                        <div class="pacs-slider-item">
+                                            <label for="pacs-contrast">Contrast</label>
+                                            <input type="range" id="pacs-contrast" min="50" max="250" value="100">
+                                            <span id="pacs-contrast-val">100%</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="viewer-content">
+                                    <div class="image-wrapper" id="pacs-viewport">
+                                        <img id="viewer-img" src="" alt="MRI Output">
+                                        <canvas id="caliper-overlay" class="caliper-canvas"></canvas>
+                                        <div id="caliper-tooltip" class="caliper-tooltip" style="display: none;"></div>
+                                        
+                                        <!-- Grad-CAM Slider Overlay -->
+                                        <div id="heatmap-slider-container" class="slider-overlay" style="display: none;">
+                                            <div class="slider-wrapper">
+                                                <label for="opacity-slider">Heatmap Opacity:</label>
+                                                <input type="range" id="opacity-slider" min="0" max="100" value="50">
+                                                <span id="opacity-val">50%</span>
+                                            </div>
+                                            <div class="blend-viewer">
+                                                <img id="blend-raw-img" src="" class="blend-base">
+                                                <img id="blend-heatmap-img" src="" class="blend-overlay" style="opacity: 0.5;">
+                                            </div>
+                                        </div>
+
+                                        <!-- Multi-Slice 3D Stack Overlay Scrubber -->
+                                        <div id="multislice-container" class="multislice-overlay" style="display: none;">
+                                            <div class="multislice-scrubber">
+                                                <label for="slice-slider">Axial Slice Z:</label>
+                                                <input type="range" id="slice-slider" min="1" max="12" value="6">
+                                                <span id="slice-indicator">Slice 6/12 (Z=18mm)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="viewer-legend">
+                                        <p id="viewer-caption">Figure: T2-Weighted Axial Brain MRI scan segment</p>
+                                        <span id="caliper-measurement-badge" class="caliper-result-badge" style="display: none;"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- DICOM Metadata Inspector Card (visible when DICOM is parsed) -->
+                            <div id="dicom-metadata-card" class="card dicom-card" style="display: none;">
+                                <div class="card-header border-bottom flex-between">
+                                    <div class="flex-center gap-sm">
+                                        <span>🏥</span>
+                                        <h3>DICOM Clinical Acquisition Parameters</h3>
+                                    </div>
+                                    <span class="dicom-badge">DICOM MR Standard</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="dicom-tags-grid" class="dicom-tags-grid"></div>
+                                </div>
+                            </div>
+
+                            <!-- Side-by-Side Panels: XAI Probabilities & Action Panel -->
+                            <div class="two-column-grid">
+                                <!-- Explainable AI (XAI) Probabilities Panel -->
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3>Model Logits Probabilities</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="xai-prob-bars" class="probability-list">
+                                            <!-- Will be dynamically populated -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Diagnostic Actions Panel -->
+                                <div class="card action-card">
+                                    <div class="card-header">
+                                        <h3>Clinical Actions</h3>
+                                    </div>
+                                    <div class="card-body action-buttons">
+                                        <a id="download-pdf-btn" href="#" class="action-btn download-btn">
+                                            <span class="btn-icon">📄</span> Export Report (PDF)
+                                        </a>
+                                        <button id="clear-results-btn" class="action-btn secondary-btn">
+                                            <span class="btn-icon">🔄</span> New Diagnosis Scan
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Automated AI Clinical Impression & Radiologist Synthesis -->
+                            <div class="card clinical-impression-card">
+                                <div class="card-header border-bottom flex-between">
+                                    <div class="flex-center gap-sm">
+                                        <span>🩺</span>
+                                        <h3>Automated Clinical Impression & Radiologist Synthesis</h3>
+                                    </div>
+                                    <button type="button" id="copy-impression-btn" class="secondary-btn-small">📋 Copy Findings</button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="impression-grid">
+                                        <div class="impression-block">
+                                            <h4>Primary Radiologic Impression</h4>
+                                            <p id="impression-primary" class="clinical-text impression-highlight">Awaiting scan analysis...</p>
+                                        </div>
+                                        <div class="impression-block">
+                                            <h4>Imaging Findings</h4>
+                                            <p id="impression-findings" class="clinical-text">Awaiting scan analysis...</p>
+                                        </div>
+                                        <div class="impression-block">
+                                            <h4>Differential Diagnosis & Clinical Action Plan</h4>
+                                            <ul id="impression-recommendations" class="recommendation-list">
+                                                <li>Pending diagnosis.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: SCAN COMPARISON -->
+            <section id="comparison-tab" class="tab-content">
+                <div class="card comparison-dashboard">
+                    <div class="card-header border-bottom">
+                        <h2>Scan Progress Comparison (Tumor Longitudinal Tracking)</h2>
+                        <p>Compare two temporal scans side-by-side to evaluate tumor progression, regression, or treatment response.</p>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Comparison Setup form -->
+                        <form id="compare-form" class="compare-setup-grid">
+                            <div class="compare-input-col">
+                                <h3>1. Previous Scan (Base MRI)</h3>
+                                <div id="compare-drop-prev" class="compare-upload-box">
+                                    <span class="box-icon">📅</span>
+                                    <p>Upload Previous MRI</p>
+                                    <input type="file" id="compare-prev-file" accept="image/png, image/jpeg, image/jpg" style="display:none;">
+                                    <div class="compare-thumb-container" style="display:none;">
+                                        <img class="compare-thumb" src="" alt="Prev Preview">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="compare-center-col">
+                                <div class="form-group">
+                                    <label for="compare-patient-id">Patient ID</label>
+                                    <input type="text" id="compare-patient-id" placeholder="e.g. PT-20412">
+                                </div>
+                                <div class="comparison-or-text">OR COMPARE RECENT TO HISTORY</div>
+                                <button type="button" id="compare-load-db-btn" class="secondary-btn-small">Load Last Database Scan</button>
+                            </div>
+
+                            <div class="compare-input-col">
+                                <h3>2. Current Scan (Recent MRI)</h3>
+                                <div id="compare-drop-curr" class="compare-upload-box">
+                                    <span class="box-icon">⚡</span>
+                                    <p>Upload Current MRI</p>
+                                    <input type="file" id="compare-curr-file" accept="image/png, image/jpeg, image/jpg" style="display:none;">
+                                    <div class="compare-thumb-container" style="display:none;">
+                                        <img class="compare-thumb" src="" alt="Curr Preview">
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <div class="compare-action-bar">
+                            <button type="button" id="run-compare-btn" class="primary-btn compare-submit-btn">Compare Scans</button>
+                        </div>
+
+                        <!-- Comparison Result View (Initially Hidden) -->
+                        <div id="comparison-results" class="comparison-results-view" style="display: none;">
+                            <div class="growth-banner progression-bg">
+                                <span class="growth-label">Tumor Growth Rate:</span>
+                                <span id="comparison-growth-val" class="growth-value progression">+12.4%</span>
+                                <span id="comparison-growth-desc" class="growth-desc">(Progression detected. Check clinical notes.)</span>
+                            </div>
+
+                            <div class="compare-images-grid">
+                                <!-- Previous side -->
+                                <div class="compare-img-card">
+                                    <h4>Previous Scan Analysis</h4>
+                                    <div class="compare-img-frame">
+                                        <img id="compare-prev-img" src="" alt="Prev Output">
+                                    </div>
+                                    <div class="compare-card-metrics">
+                                        <p>Diagnosis: <strong id="compare-prev-diag">Glioma</strong></p>
+                                        <p>Tumor Area: <strong id="compare-prev-size">2.85 cm²</strong></p>
+                                        <p>Occupancy: <strong id="compare-prev-occupancy">7.12%</strong></p>
+                                    </div>
+                                </div>
+
+                                <!-- Current side -->
+                                <div class="compare-img-card">
+                                    <h4>Current Scan Analysis</h4>
+                                    <div class="compare-img-frame">
+                                        <img id="compare-curr-img" src="" alt="Curr Output">
+                                    </div>
+                                    <div class="compare-card-metrics">
+                                        <p>Diagnosis: <strong id="compare-curr-diag">Glioma</strong></p>
+                                        <p>Tumor Area: <strong id="compare-curr-size">3.20 cm²</strong></p>
+                                        <p>Occupancy: <strong id="compare-curr-occupancy">8.00%</strong></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: PATIENT HISTORY LOG -->
+            <section id="history-tab" class="tab-content">
+                <!-- Longitudinal Tumor Burden & RECIST 1.1 Progression Chart -->
+                <div class="card history-chart-card" id="history-chart-card" style="margin-bottom: 24px;">
+                    <div class="card-header border-bottom flex-between">
+                        <div>
+                            <div class="flex-center gap-sm">
+                                <span>📈</span>
+                                <h2>Longitudinal Tumor Burden & RECIST 1.1 Trajectory</h2>
+                            </div>
+                            <p>Visualizing therapeutic progression and tumor volume dynamics ($cm^2$) across clinical visits.</p>
+                        </div>
+                        <div class="chart-legend-pills">
+                            <span class="recist-pill pill-pd">PD: Progression</span>
+                            <span class="recist-pill pill-sd">SD: Stable</span>
+                            <span class="recist-pill pill-pr">PR: Reduction</span>
+                            <span class="recist-pill pill-cr">CR: Resolved</span>
+                        </div>
+                    </div>
+                    <div class="card-body chart-wrapper">
+                        <canvas id="patient-trajectory-canvas" height="180"></canvas>
+                    </div>
+                </div>
+
+                <div class="card history-card">
+                    <div class="card-header table-header-area">
+                        <div>
+                            <h2>Patient Scan History Directory</h2>
+                            <p id="history-access-notice">Access patient records, diagnostic classes, and download ReportLab PDF reports.</p>
+                        </div>
+                        <div class="filter-controls">
+                            <input type="text" id="history-search-input" placeholder="Search by Patient ID or Name...">
+                            <a href="/api/export_csv" id="export-csv-btn" class="secondary-btn-small" style="text-decoration: none;">📊 Export (CSV)</a>
+                            <button id="refresh-history-btn" class="secondary-btn-small">Refresh Directory</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body no-padding table-responsive">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Report ID</th>
+                                    <th>Patient ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Created By</th>
+                                    <th>Scan Date</th>
+                                    <th>Model Prediction</th>
+                                    <th>Confidence</th>
+                                    <th>Occupancy</th>
+                                    <th>Severity</th>
+                                    <th>RECIST 1.1</th>
+                                    <th>Lobe Location</th>
+                                    <th class="align-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <!-- Dynamically populated rows -->
+                                <tr>
+                                    <td colspan="12" class="table-loading">Loading patient records...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: ADMIN USER REGISTRATION (ADMIN ONLY) -->
+            <section id="admin-tab" class="tab-content">
+                <div class="card admin-card" style="max-width: 600px; margin: 0 auto;">
+                    <div class="card-header border-bottom">
+                        <h2>🛡️ Register Clinical User Account</h2>
+                        <p>System Administrator Console: Register new doctor or admin accounts.</p>
+                    </div>
+                    
+                    <form id="register-form" class="card-body">
+                        <div id="register-msg" class="alert-box" style="display: none;"></div>
+                        
+                        <div class="form-group">
+                            <label for="reg-username">New Username *</label>
+                            <input type="text" id="reg-username" placeholder="e.g. dr_smith" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reg-password">New Password *</label>
+                            <input type="password" id="reg-password" placeholder="Enter password" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reg-role">Role Assignment *</label>
+                            <select id="reg-role" required>
+                                <option value="doctor">Doctor (Runs analysis, views own scans)</option>
+                                <option value="admin">Admin (Full system access, views all scans, creates users)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" id="reg-btn" class="primary-btn">
+                            <span class="btn-text">Register User Account</span>
+                            <span class="spinner" style="display: none;"></span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <!-- Hidden canvas to render template synthetic MRI scans dynamically -->
+        <canvas id="synthetic-mri-canvas" width="224" height="224" style="display:none;"></canvas>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>© 2026 NeuroScan AI-Assisted Clinical Analysis Platform. Dev Environment: Google Colab & PyTorch ResNet18.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
